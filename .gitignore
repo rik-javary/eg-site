@@ -1,2 +1,6 @@
 # ⚠
 .directory
+coverage
+dist
+node_modules
+tsconfig.build.tsbuildinfo
