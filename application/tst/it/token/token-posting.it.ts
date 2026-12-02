@@ -8,12 +8,14 @@ import {SiteRequest} from "../../../src/eg-site/interceptor/request.interceptor.
 import {SiteResponse} from "../../../src/eg-site/interceptor/response.interceptor.js";
 import {PostableTokenDto} from "../../../src/token/dto/postable-token.dto.js";
 import {PostedTokenDto} from "../../../src/token/dto/posted-token.dto.js";
+import {PostableUserDto} from "../../../src/user/dto/postable-user.dto.js";
+import {PostedUserDto} from "../../../src/user/dto/posted-user.dto.js";
 import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {posting} from "../../xt/http.method.js";
-import {error408} from "../../xt/http.error.js";
-import {tokenPosting408a} from "../../../src/token/provider/token-posting.provider.js";
+import {error408, error422} from "../../xt/http.error.js";
+import {tokenPosting408a, tokenPosting422a} from "../../../src/token/provider/token-posting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -34,13 +36,19 @@ afterAll (async () => {
   await dropDatabase (configService);
 });
 
+const userEP: string = `/user`;
 const subject: string = `/token`;
 const apiVersion: string = `v2609`;
 const mails: string [] = [`me@eg.net`, `thou@thy.net`];
 const words: string [] = [`P6d.`, `P6d!`, `P6d?`];
 
+async function postedUserDtoFrom (postableUserDto: PostableUserDto): Promise <PostedUserDto> {
+  return (await posting (server, userEP, apiKeyCode, null, postableUserDto).expect (201)).body.data;
+}
+
 describe (`TokenCommand: POST ${subject}`, () => {
 
+  const postableUserDto : PostableUserDto  = {mail: mails [0], word: words [0], conf: words [0]};
   const postableTokenDto: PostableTokenDto = {mail: mails [0], word: words [0]};
   const postedTokenDto  : PostedTokenDto   = {accessToken: ``, refreshToken: ``};
 
@@ -51,14 +59,23 @@ describe (`TokenCommand: POST ${subject}`, () => {
   it (`returns 201`, async () => {
     const original: SiteRequest <PostableTokenDto> = postableTokenDto;
     const expected: SiteResponse <PostedTokenDto> = {apiVersion, data: postedTokenDto};
+    await postedUserDtoFrom (postableUserDto);
     return posting (server, subject, apiKeyCode, null, original).expect (201).expect (expected);
   });
 
   it (`returns 408 when ${tokenPosting408a}`, async () => {
     const original: SiteRequest <PostableTokenDto> = postableTokenDto;
     const expected: HttpExceptionBody = error408 (`${tokenPosting408a} for: ${mails [0]}`);
+    await postedUserDtoFrom (postableUserDto);
     vi.spyOn (userRepository, `find`).mockRejectedValueOnce (new Error ());
     return posting (server, subject, apiKeyCode, null, original).expect (408).expect (expected);
+  });
+
+  it (`returns 422 when ${tokenPosting422a}`, async () => {
+    const original: SiteRequest <PostableTokenDto> = {mail: mails [1], word: words [1]};
+    const expected: HttpExceptionBody = error422 (`${tokenPosting422a} for: ${mails [1]}`);
+    await postedUserDtoFrom (postableUserDto);
+    return posting (server, subject, apiKeyCode, null, original).expect (422).expect (expected);
   });
 
 });
