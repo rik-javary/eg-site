@@ -36,7 +36,7 @@ export class XtController {
   @Get (`/signed`)
   @Authenticator (Authenticatee.anon)
   public async gettingPossible (@Authenticated () signedPayload: SignedPayload): Promise <string> {
-    return `${xtSigned}: ${signedPayload}`;
+    return `${xtSigned}: ${signedPayload?.sub}`;
   }
 
   @Get (`/token-bearer`)
