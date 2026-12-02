@@ -27,13 +27,14 @@ export class TokenPostingProvider {
   ) {}
 
   public async posting (postableTokenDto: PostableTokenDto): Promise <PostedTokenDto> {
-    const users            : User []     = await this.usersOr408a (postableTokenDto);
-    const user             : User        = await this.userOr422a (postableTokenDto, users);
-    const wordSatisfiesHash: boolean     = await this.wordSatisfiesHashOr422b (postableTokenDto, user);
+    const users            : User []        = await this.usersOr408a (postableTokenDto);
+    const user             : User           = await this.userOr422a (postableTokenDto, users);
+    const wordSatisfiesHash: boolean        = await this.wordSatisfiesHashOr422b (postableTokenDto, user);
     await this.acceptWordsOr400a (postableTokenDto, wordSatisfiesHash);
-    const signee           : Signable    = await this.signable (user);
-    const signedToken      : SignedToken = await this.signedTokenOr422c (postableTokenDto, signee);
-    return {accessToken: ``, refreshToken: ``};
+    const signee           : Signable       = await this.signable (user);
+    const signedToken      : SignedToken    = await this.signedTokenOr422c (postableTokenDto, signee);
+    const postedTokenDto   : PostedTokenDto = await this.postedTokenDto (signedToken);
+    return postedTokenDto;
   }
 
   private async usersOr408a (postableTokenDto: PostableTokenDto): Promise <User []> {
@@ -63,6 +64,10 @@ export class TokenPostingProvider {
   private async signedTokenOr422c (postableTokenDto: PostableTokenDto, signee: Signable): Promise <SignedToken> {
     try {return await this.signingUtility.signedToken (signee);}
     catch (error: unknown) {throw new UnprocessableEntityException (`${tokenPosting422c} for: ${postableTokenDto.mail}`);}
+  }
+
+  private async postedTokenDto (signedToken: SignedToken): Promise <PostedTokenDto> {
+    return {accessToken: signedToken.accessToken, refreshToken: signedToken.refreshToken};
   }
 
 }

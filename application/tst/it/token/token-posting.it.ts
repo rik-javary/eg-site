@@ -1,5 +1,6 @@
 
 import {App} from "supertest/types";
+import {Response} from "supertest";
 import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
 import {HttpExceptionBody, INestApplication} from "@nestjs/common";
@@ -43,6 +44,8 @@ const subject: string = `/token`;
 const apiVersion: string = `v2609`;
 const mails: string [] = [`me@eg.net`, `thou@thy.net`];
 const words: string [] = [`P6d.`, `P6d!`, `P6d?`];
+const chars: string = `[A-Za-z0-9_-]+`;
+const jwt: string = `^${chars}\.${chars}\.${chars}$`;
 
 async function postedUserDtoFrom (postableUserDto: PostableUserDto): Promise <PostedUserDto> {
   return (await posting (server, userEP, apiKeyCode, null, postableUserDto).expect (201)).body.data;
@@ -52,7 +55,7 @@ describe (`TokenCommand: POST ${subject}`, () => {
 
   const postableUserDto : PostableUserDto  = {mail: mails [0], word: words [0], conf: words [0]};
   const postableTokenDto: PostableTokenDto = {mail: mails [0], word: words [0]};
-  const postedTokenDto  : PostedTokenDto   = {accessToken: ``, refreshToken: ``};
+  const postedTokenDto  : PostedTokenDto   = {accessToken: jwt, refreshToken: jwt};
 
   afterEach (async () => {
     await truncateWithFreshIdentity (userRepository);
@@ -62,7 +65,11 @@ describe (`TokenCommand: POST ${subject}`, () => {
     const original: SiteRequest <PostableTokenDto> = postableTokenDto;
     const expected: SiteResponse <PostedTokenDto> = {apiVersion, data: postedTokenDto};
     await postedUserDtoFrom (postableUserDto);
-    return posting (server, subject, apiKeyCode, null, original).expect (201).expect (expected);
+    const response: Response = await posting (server, subject, apiKeyCode, null, original).expect (201);
+    const actual: SiteResponse <PostedTokenDto> = response.body;
+    expect (actual.apiVersion).toBe (expected.apiVersion);
+    expect (actual.data.accessToken).toMatch (new RegExp (expected.data.accessToken));
+    expect (actual.data.refreshToken).toMatch (new RegExp (expected.data.refreshToken));
   });
 
   it (`returns 408 when ${tokenPosting408a}`, async () => {
