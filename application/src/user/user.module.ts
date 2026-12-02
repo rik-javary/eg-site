@@ -7,11 +7,12 @@ import {UserCommandService} from "./service/user-command.service.js";
 import {UserPostingProvider} from "./provider/user-posting.provider.js";
 import {User} from "./user.entity.js";
 
-export const userOrmFeature: DynamicModule = TypeOrmModule.forFeature ([User]);
+const userOrmFeature: DynamicModule = TypeOrmModule.forFeature ([User]);
 
 @Module ({
   controllers: [UserCommandController],
   providers: [UserCommandService, UserPostingProvider],
-  imports: [userOrmFeature, EgSiteModule]
+  imports: [userOrmFeature, EgSiteModule],
+  exports: [userOrmFeature]
 })
 export class UserModule {}
