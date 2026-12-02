@@ -24,12 +24,13 @@ export class TokenPatchingProvider {
   ) {}
 
   public async patching (patchableTokenDto: PatchableTokenDto): Promise <PatchedTokenDto> {
-    const signedPayload: SignedPayload = await this.signedPayloadOr422a (patchableTokenDto);
-    const users        : User []       = await this.usersOr408 (signedPayload);
-    const user         : User          = await this.userOr422b (signedPayload, users);
-    const signee       : Signable      = await this.signable (user);
-    const signedToken  : SignedToken   = await this.signedTokenOr422c (signedPayload, signee);
-    return {accessToken: ``, refreshToken: ``};
+    const signedPayload  : SignedPayload   = await this.signedPayloadOr422a (patchableTokenDto);
+    const users          : User []         = await this.usersOr408 (signedPayload);
+    const user           : User            = await this.userOr422b (signedPayload, users);
+    const signee         : Signable        = await this.signable (user);
+    const signedToken    : SignedToken     = await this.signedTokenOr422c (signedPayload, signee);
+    const patchedTokenDto: PatchedTokenDto = await this.patchedTokenDto (signedToken);
+    return patchedTokenDto;
   }
 
   private async signedPayloadOr422a (patchableTokenDto: PatchableTokenDto): Promise <SignedPayload> {
@@ -54,6 +55,10 @@ export class TokenPatchingProvider {
   private async signedTokenOr422c (signedPayload: SignedPayload, signee: Signable): Promise <SignedToken> {
     try {return await this.signingUtility.signedToken (signee);}
     catch (error: unknown) {throw new UnprocessableEntityException (`${tokenPatching422c} for: ${signedPayload.sub}`);}
+  }
+
+  private async patchedTokenDto (signedToken: SignedToken): Promise <PatchedTokenDto> {
+    return {accessToken: signedToken.accessToken, refreshToken: signedToken.refreshToken};
   }
 
 }

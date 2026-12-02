@@ -47,7 +47,8 @@ const userId: number = 1;
 const mail: string = `me@eg.net`;
 const word: string = `P6d.`;
 const invalidRefreshToken: string = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInR5cCI6MCwibWFpbCI6Im1lQG15Lm5ldCIsImFkbWluIjpmYWxzZSwiaWF0IjoxNzk1MjE4NDIwLCJleHAiOjE3OTUyMjIwMjAsImF1ZCI6ImxvY2FsaG9zdDozMDAwIiwiaXNzIjoibG9jYWxob3N0OjMwMDAifQ.w_042Xyyu6hnGyGHCLfE2NbIQg6PRhcQIAPRWvw873x`;
-const jwt: string = `^$`;
+const chars: string = `[A-Za-z0-9_-]+`;
+const jwt: string = `^${chars}\.${chars}\.${chars}$`;
 
 async function postedUserDtoFrom (postableUserDto: PostableUserDto): Promise <PostedUserDto> {
   return (await posting (server, userEP, apiKeyCode, null, postableUserDto).expect (201)).body.data;
