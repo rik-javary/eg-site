@@ -16,8 +16,8 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {getting, posting} from "../../xt/http.method.js";
-import {error408} from "../../xt/http.error.js";
-import {userGetting408a} from "../../../src/user/provider/user-getting.provider.js";
+import {error408, error422} from "../../xt/http.error.js";
+import {userGetting408a, userGetting422a} from "../../../src/user/provider/user-getting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -85,6 +85,12 @@ describe (`UserQuery: GET ${subject}`, () => {
     const expected: HttpExceptionBody = error408 (`${userGetting408a} for: ${postedUserDto.id}`);
     vi.spyOn (userRepository, `find`).mockRejectedValueOnce (new Error ());
     return getting (server, subject, apiKeyCode, postedTokenDto.accessToken, {}).expect (408).expect (expected);
+  });
+
+  it (`returns 422 when ${userGetting422a}`, async () => {
+    const expected: HttpExceptionBody = error422 (`${userGetting422a} for: ${postedUserDto.id}`);
+    vi.spyOn (userRepository, `find`).mockResolvedValueOnce ([]);
+    return getting (server, subject, apiKeyCode, postedTokenDto.accessToken, {}).expect (422).expect (expected);
   });
 
 });
