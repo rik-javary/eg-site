@@ -1,11 +1,15 @@
 
 import {App} from "supertest/types";
+import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
 import {HttpExceptionBody, INestApplication} from "@nestjs/common";
+import {getRepositoryToken} from "@nestjs/typeorm";
 import {SiteRequest} from "../../../src/eg-site/interceptor/request.interceptor.js";
 import {SiteResponse} from "../../../src/eg-site/interceptor/response.interceptor.js";
 import {PostableUserDto} from "../../../src/user/dto/postable-user.dto.js";
 import {PostedUserDto} from "../../../src/user/dto/posted-user.dto.js";
+import {User} from "../../../src/user/user.entity.js";
+import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {posting} from "../../xt/http.method.js";
 import {error412} from "../../xt/http.error.js";
@@ -14,17 +18,20 @@ import {userPosting412a} from "../../../src/user/provider/user-posting.provider.
 let server: App;
 let nestApplication: INestApplication <App>;
 let configService: ConfigService;
+let userRepository: Repository <User>;
 let apiKeyCode: string;
 
 beforeAll (async () => {
   nestApplication = await teststrap ();
   server = nestApplication.getHttpServer ();
   configService = nestApplication.get (ConfigService);
+  userRepository = nestApplication.get (getRepositoryToken (User));
   apiKeyCode = configService.get <string> (`apiKey.code`)!;
 });
 
 afterAll (async () => {
   await nestApplication.close ();
+  await dropDatabase (configService);
 });
 
 const subject: string = `/user`;
@@ -37,6 +44,10 @@ describe (`UserCommand: POST ${subject}`, () => {
 
   const postableUserDto: PostableUserDto = {mail, word: words [0], conf: words [0]};
   const postedUserDto  : PostedUserDto   = {id: userId, mail};
+
+  afterEach (async () => {
+    await truncateWithFreshIdentity (userRepository);
+  });
 
   it (`returns 201`, async () => {
     const original: SiteRequest <PostableUserDto> = postableUserDto;

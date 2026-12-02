@@ -1,11 +1,16 @@
 
-import {Module} from "@nestjs/common";
+import {TypeOrmModule} from "@nestjs/typeorm";
+import {DynamicModule, Module} from "@nestjs/common";
 import {UserCommandController} from "./controller/user-command.controller.js";
 import {UserCommandService} from "./service/user-command.service.js";
 import {UserPostingProvider} from "./provider/user-posting.provider.js";
+import {User} from "./user.entity.js";
+
+export const userOrmFeature: DynamicModule = TypeOrmModule.forFeature ([User]);
 
 @Module ({
   controllers: [UserCommandController],
-  providers: [UserCommandService, UserPostingProvider]
+  providers: [UserCommandService, UserPostingProvider],
+  imports: [userOrmFeature]
 })
 export class UserModule {}
