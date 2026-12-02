@@ -1,5 +1,6 @@
 
 import {App} from "supertest/types";
+import {Response} from "supertest";
 import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
 import {INestApplication} from "@nestjs/common";
@@ -41,6 +42,8 @@ const subject: string = `/token`;
 const apiVersion: string = `v2609`;
 const mail: string = `me@eg.net`;
 const word: string = `P6d.`;
+const invalidJwt: string = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInR5cCI6MCwibWFpbCI6Im1lQG15Lm5ldCIsImFkbWluIjpmYWxzZSwiaWF0IjoxNzk1MjE4NDIwLCJleHAiOjE3OTUyMjIwMjAsImF1ZCI6ImxvY2FsaG9zdDozMDAwIiwiaXNzIjoibG9jYWxob3N0OjMwMDAifQ.w_042Xyyu6hnGyGHCLfE2NbIQg6PRhcQIAPRWvw873x`;
+const jwt: string = `^$`;
 
 async function postedUserDtoFrom (postableUserDto: PostableUserDto): Promise <PostedUserDto> {
   return (await posting (server, userEP, apiKeyCode, null, postableUserDto).expect (201)).body.data;
@@ -54,19 +57,30 @@ describe (`TokenCommand: PATCH ${subject}`, () => {
 
   const postableUserDto  : PostableUserDto   = {mail, word, conf: word};
   const postableTokenDto : PostableTokenDto  = {mail, word};
-  const patchableTokenDto: PatchableTokenDto = {};
-  const patchedTokenDto  : PatchedTokenDto   = {};
+
+  let postedTokenDto   : PostedTokenDto;
+  let patchableTokenDto: PatchableTokenDto;
+  let patchedTokenDto  : PatchedTokenDto;
+
+  beforeEach (async () => {
+    await postedUserDtoFrom (postableUserDto);
+    postedTokenDto    = await postedTokenDtoFrom (postableTokenDto);
+    patchableTokenDto = {refreshToken: postedTokenDto.refreshToken};
+    patchedTokenDto   = {accessToken: jwt, refreshToken: jwt};
+  });
 
   afterEach (async () => {
     await truncateWithFreshIdentity (userRepository);
   });
 
   it (`returns 200`, async () => {
-    await postedUserDtoFrom (postableUserDto);
-    const postedTokenDto: PostedTokenDto = await postedTokenDtoFrom (postableTokenDto);
     const original: SiteRequest <PatchableTokenDto> = patchableTokenDto;
     const expected: SiteResponse <PatchedTokenDto> = {apiVersion, data: patchedTokenDto};
-    return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (200).expect (expected);
+    const patchingResponse: Response = await patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (200);
+    const actual: SiteResponse <PatchedTokenDto> = patchingResponse.body;
+    expect (actual.apiVersion).toBe (apiVersion);
+    expect (actual.data.accessToken).toMatch (new RegExp (expected.data.accessToken));
+    expect (actual.data.refreshToken).toMatch (new RegExp (expected.data.refreshToken));
   });
 
 });

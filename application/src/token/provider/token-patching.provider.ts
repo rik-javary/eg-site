@@ -7,7 +7,7 @@ import {PatchedTokenDto} from "../dto/patched-token.dto.js";
 export class TokenPatchingProvider {
 
   public async patching (patchableTokenDto: PatchableTokenDto): Promise <PatchedTokenDto> {
-    return {};
+    return {accessToken: ``, refreshToken: ``};
   }
 
 }
