@@ -7,7 +7,7 @@ import {GettedUserDto} from "../dto/getted-user.dto.js";
 export class UserGettingProvider {
 
   public async getting (gettableUserDto: GettableUserDto): Promise <GettedUserDto> {
-    return {};
+    return {id: 1, mail: `me@eg.net`};
   }
 
 }

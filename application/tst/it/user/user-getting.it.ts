@@ -4,7 +4,9 @@ import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
 import {INestApplication} from "@nestjs/common";
 import {getRepositoryToken} from "@nestjs/typeorm";
+import {SigningUtility} from "../../../src/eg-site/utility/signing.utility.js";
 import {SiteResponse} from "../../../src/eg-site/interceptor/response.interceptor.js";
+import {GettableUserDto} from "../../../src/user/dto/gettable-user.dto.js";
 import {GettedUserDto} from "../../../src/user/dto/getted-user.dto.js";
 import {PostableUserDto} from "../../../src/user/dto/postable-user.dto.js";
 import {PostedUserDto} from "../../../src/user/dto/posted-user.dto.js";
@@ -19,12 +21,14 @@ let server: App;
 let nestApplication: INestApplication <App>;
 let configService: ConfigService;
 let userRepository: Repository <User>;
+let signingUtility: SigningUtility;
 let apiKeyCode: string;
 
 beforeAll (async () => {
   nestApplication = await teststrap ();
   server = nestApplication.getHttpServer ();
   configService = nestApplication.get (ConfigService);
+  signingUtility = nestApplication.get (SigningUtility);
   userRepository = nestApplication.get (getRepositoryToken (User));
   apiKeyCode = configService.get <string> (`apiKey.code`)!;
 });
@@ -55,12 +59,15 @@ describe (`UserQuery: GET ${subject}`, () => {
 
   let postedUserDto: PostedUserDto;
   let postedTokenDto: PostedTokenDto;
+  let gettableUserDto: GettableUserDto;
   let gettedUserDto: GettedUserDto;
 
   beforeEach (async () => {
       postedUserDto = await postedUserDtoFrom (postableUserDto);
       postedTokenDto = await postedTokenDtoFrom (postableTokenDto);
-      gettedUserDto = {};
+      gettableUserDto = await signingUtility.signedPayload (postedTokenDto.accessToken);
+      gettedUserDto = postedUserDto;
+      expect (gettableUserDto.sub).toBe (postedUserDto.id);
   });
 
   afterEach (async () => {
