@@ -8,12 +8,13 @@ import {UserCommandService} from "./service/user-command.service.js";
 import {UserQueryService} from "./service/user-query.service.js";
 import {UserPostingProvider} from "./provider/user-posting.provider.js";
 import {User} from "./user.entity.js";
+import {UserGettingProvider} from "./provider/user-getting.provider.js";
 
 const userOrmFeature: DynamicModule = TypeOrmModule.forFeature ([User]);
 
 @Module ({
   controllers: [UserCommandController, UserQueryController],
-  providers: [UserCommandService, UserPostingProvider, UserQueryService],
+  providers: [UserCommandService, UserPostingProvider, UserQueryService, UserGettingProvider],
   imports: [userOrmFeature, EgSiteModule],
   exports: [userOrmFeature]
 })
