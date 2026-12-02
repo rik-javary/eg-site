@@ -1,6 +1,6 @@
 {
   "name": "eg-site-application",
-  "version": "0.7.6",
+  "version": "0.7.7",
   "description": "EG Site Application is the back-end server for all front-end client interaction with the site.",
   "author": "Rik Howard",
   "private": true,

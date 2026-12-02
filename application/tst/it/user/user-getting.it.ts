@@ -2,7 +2,7 @@
 import {App} from "supertest/types";
 import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
-import {INestApplication} from "@nestjs/common";
+import {HttpExceptionBody, INestApplication} from "@nestjs/common";
 import {getRepositoryToken} from "@nestjs/typeorm";
 import {SigningUtility} from "../../../src/eg-site/utility/signing.utility.js";
 import {SiteResponse} from "../../../src/eg-site/interceptor/response.interceptor.js";
@@ -16,6 +16,8 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {getting, posting} from "../../xt/http.method.js";
+import {error408} from "../../xt/http.error.js";
+import {userGetting408a} from "../../../src/user/provider/user-getting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -77,6 +79,12 @@ describe (`UserQuery: GET ${subject}`, () => {
   it (`returns 200`, async () => {
     const expected: SiteResponse <GettedUserDto> = {apiVersion, data: gettedUserDto};
     return getting (server, subject, apiKeyCode, postedTokenDto.accessToken, {}).expect (200).expect (expected);
+  });
+
+  it (`returns 408 when ${userGetting408a}`, async () => {
+    const expected: HttpExceptionBody = error408 (`${userGetting408a} for: ${postedUserDto.id}`);
+    vi.spyOn (userRepository, `find`).mockRejectedValueOnce (new Error ());
+    return getting (server, subject, apiKeyCode, postedTokenDto.accessToken, {}).expect (408).expect (expected);
   });
 
 });
