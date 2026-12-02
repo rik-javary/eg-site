@@ -1,6 +1,6 @@
 {
   "name": "eg-site-application",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "description": "EG Site Application is the back-end server for all front-end client interaction with the site.",
   "author": "Rik Howard",
   "private": true,
@@ -26,6 +26,7 @@
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.1",
+    "@nestjs/jwt": "^12.0.5",
     "@nestjs/platform-express": "^12.0.1",
     "@nestjs/typeorm": "^12.0.3",
     "bcrypt": "^6.0.0",
