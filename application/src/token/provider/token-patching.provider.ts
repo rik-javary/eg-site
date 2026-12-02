@@ -7,10 +7,13 @@ import {PatchedTokenDto} from "../dto/patched-token.dto.js";
 import {InjectRepository} from "@nestjs/typeorm";
 import {Repository} from "typeorm";
 import {User} from "../../user/user.entity.js";
+import {Signable} from "../../eg-site/type/signable.type.js";
+import {SignedToken} from "../../eg-site/type/signed-token.type.js";
 
 export const tokenPatching422a: string = `the signing utility threw when payload-signing`;
 export const tokenPatching408a: string = `the user repository threw when finding`;
 export const tokenPatching422b: string = `the user mail was not found`;
+export const tokenPatching422c: string = `the signing utility threw when token-signing`;
 
 @Injectable ()
 export class TokenPatchingProvider {
@@ -24,6 +27,8 @@ export class TokenPatchingProvider {
     const signedPayload: SignedPayload = await this.signedPayloadOr422a (patchableTokenDto);
     const users        : User []       = await this.usersOr408 (signedPayload);
     const user         : User          = await this.userOr422b (signedPayload, users);
+    const signee       : Signable      = await this.signable (user);
+    const signedToken  : SignedToken   = await this.signedTokenOr422c (signedPayload, signee);
     return {accessToken: ``, refreshToken: ``};
   }
 
@@ -40,6 +45,15 @@ export class TokenPatchingProvider {
   private async userOr422b (signedPayload: SignedPayload, users: User []): Promise <User> {
     if (users.length === 0) throw new UnprocessableEntityException (`${tokenPatching422b} for: ${signedPayload.sub}`);
     else return users [0];
+  }
+
+  private async signable (user: User): Promise <Signable> {
+    return {id: user.id, mail: user.mail, admin: false};
+  }
+
+  private async signedTokenOr422c (signedPayload: SignedPayload, signee: Signable): Promise <SignedToken> {
+    try {return await this.signingUtility.signedToken (signee);}
+    catch (error: unknown) {throw new UnprocessableEntityException (`${tokenPatching422c} for: ${signedPayload.sub}`);}
   }
 
 }

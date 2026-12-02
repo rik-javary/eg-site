@@ -17,8 +17,9 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {patching, posting} from "../../xt/http.method.js";
-import {tokenPatching408a, tokenPatching422a, tokenPatching422b} from "../../../src/token/provider/token-patching.provider.js";
+import {tokenPatching408a, tokenPatching422a, tokenPatching422b, tokenPatching422c} from "../../../src/token/provider/token-patching.provider.js";
 import {error408, error422} from "../../xt/http.error.js";
+import {SigningUtility} from "../../../src/eg-site/utility/signing.utility.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -103,6 +104,14 @@ describe (`TokenCommand: PATCH ${subject}`, () => {
     const original: SiteRequest <PatchableTokenDto> = patchableTokenDto;
     const expected: HttpExceptionBody = error422 (`${tokenPatching422b} for: ${userId}`);
     await userRepository.delete ({mail});
+    return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (422).expect (expected);
+  });
+
+  it (`returns 422 when ${tokenPatching422c}`, async () => {
+    const original: SiteRequest <PatchableTokenDto> = patchableTokenDto;
+    const expected: HttpExceptionBody = error422 (`${tokenPatching422c} for: ${userId}`);
+    const signingUtility: SigningUtility = nestApplication.get (SigningUtility);
+    vi.spyOn (signingUtility, `signedToken`).mockRejectedValueOnce (new Error ());
     return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (422).expect (expected);
   });
 
