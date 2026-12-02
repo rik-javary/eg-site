@@ -10,6 +10,7 @@ import {User} from "../../user/user.entity.js";
 
 export const tokenPatching422a: string = `the signing utility threw when payload-signing`;
 export const tokenPatching408a: string = `the user repository threw when finding`;
+export const tokenPatching422b: string = `the user mail was not found`;
 
 @Injectable ()
 export class TokenPatchingProvider {
@@ -22,6 +23,7 @@ export class TokenPatchingProvider {
   public async patching (patchableTokenDto: PatchableTokenDto): Promise <PatchedTokenDto> {
     const signedPayload: SignedPayload = await this.signedPayloadOr422a (patchableTokenDto);
     const users        : User []       = await this.usersOr408 (signedPayload);
+    const user         : User          = await this.userOr422b (signedPayload, users);
     return {accessToken: ``, refreshToken: ``};
   }
 
@@ -33,6 +35,11 @@ export class TokenPatchingProvider {
   private async usersOr408 (signedPayload: SignedPayload): Promise <User []> {
     try {return await this.userRepository.find ({where: {id: signedPayload.sub}});}
     catch (error: unknown) {throw new RequestTimeoutException (`${tokenPatching408a} for: ${signedPayload.sub}`);}
+  }
+
+  private async userOr422b (signedPayload: SignedPayload, users: User []): Promise <User> {
+    if (users.length === 0) throw new UnprocessableEntityException (`${tokenPatching422b} for: ${signedPayload.sub}`);
+    else return users [0];
   }
 
 }

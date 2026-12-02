@@ -17,7 +17,7 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {patching, posting} from "../../xt/http.method.js";
-import {tokenPatching408a, tokenPatching422a} from "../../../src/token/provider/token-patching.provider.js";
+import {tokenPatching408a, tokenPatching422a, tokenPatching422b} from "../../../src/token/provider/token-patching.provider.js";
 import {error408, error422} from "../../xt/http.error.js";
 
 let server: App;
@@ -97,6 +97,13 @@ describe (`TokenCommand: PATCH ${subject}`, () => {
     const expected: HttpExceptionBody = error408 (`${tokenPatching408a} for: ${userId}`);
     vi.spyOn (userRepository, `find`).mockRejectedValueOnce (new Error ());
     return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (408).expect (expected);
+  });
+
+  it (`returns 422 when ${tokenPatching422b}`, async () => {
+    const original: SiteRequest <PatchableTokenDto> = patchableTokenDto;
+    const expected: HttpExceptionBody = error422 (`${tokenPatching422b} for: ${userId}`);
+    await userRepository.delete ({mail});
+    return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (422).expect (expected);
   });
 
 });
