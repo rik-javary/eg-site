@@ -1,6 +1,6 @@
 {
   "name": "eg-site-application",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "EG Site Application is the back-end server for all front-end client interaction with the site.",
   "author": "Rik Howard",
   "private": true,
@@ -27,11 +27,14 @@
     "@nestjs/config": "^12.1.1",
     "@nestjs/core": "^12.0.1",
     "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/typeorm": "^12.0.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.15.1",
     "joi": "^18.3.2",
+    "pg": "^8.23.1",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.1"
+    "rxjs": "^7.8.1",
+    "typeorm": "^1.1.3"
   },
   "devDependencies": {
     "@nestjs/cli": "^12.0.0",
