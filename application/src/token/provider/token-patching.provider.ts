@@ -1,27 +1,38 @@
 
-import {Injectable, UnprocessableEntityException} from "@nestjs/common";
+import {Injectable, RequestTimeoutException, UnprocessableEntityException} from "@nestjs/common";
 import {SignedPayload} from "../../eg-site/type/signed-payload.type.js";
 import {SigningUtility} from "../../eg-site/utility/signing.utility.js";
 import {PatchableTokenDto} from "../dto/patchable-token.dto.js";
 import {PatchedTokenDto} from "../dto/patched-token.dto.js";
+import {InjectRepository} from "@nestjs/typeorm";
+import {Repository} from "typeorm";
+import {User} from "../../user/user.entity.js";
 
 export const tokenPatching422a: string = `the signing utility threw when payload-signing`;
+export const tokenPatching408a: string = `the user repository threw when finding`;
 
 @Injectable ()
 export class TokenPatchingProvider {
 
   constructor (
+    @InjectRepository (User) private readonly userRepository: Repository <User>,
     private readonly signingUtility: SigningUtility
   ) {}
 
   public async patching (patchableTokenDto: PatchableTokenDto): Promise <PatchedTokenDto> {
     const signedPayload: SignedPayload = await this.signedPayloadOr422a (patchableTokenDto);
+    const users        : User []       = await this.usersOr408 (signedPayload);
     return {accessToken: ``, refreshToken: ``};
   }
 
   private async signedPayloadOr422a (patchableTokenDto: PatchableTokenDto): Promise <SignedPayload> {
     try {return await this.signingUtility.signedPayload (patchableTokenDto.refreshToken);}
     catch (error: unknown) {throw new UnprocessableEntityException (`${tokenPatching422a} for: ${patchableTokenDto.refreshToken}`);}
+  }
+
+  private async usersOr408 (signedPayload: SignedPayload): Promise <User []> {
+    try {return await this.userRepository.find ({where: {id: signedPayload.sub}});}
+    catch (error: unknown) {throw new RequestTimeoutException (`${tokenPatching408a} for: ${signedPayload.sub}`);}
   }
 
 }

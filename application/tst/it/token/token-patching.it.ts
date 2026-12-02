@@ -17,8 +17,8 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {patching, posting} from "../../xt/http.method.js";
-import {tokenPatching422a} from "../../../src/token/provider/token-patching.provider.js";
-import {error422} from "../../xt/http.error.js";
+import {tokenPatching408a, tokenPatching422a} from "../../../src/token/provider/token-patching.provider.js";
+import {error408, error422} from "../../xt/http.error.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -42,6 +42,7 @@ afterAll (async () => {
 const userEP: string = `/user`;
 const subject: string = `/token`;
 const apiVersion: string = `v2609`;
+const userId: number = 1;
 const mail: string = `me@eg.net`;
 const word: string = `P6d.`;
 const invalidRefreshToken: string = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsInR5cCI6MCwibWFpbCI6Im1lQG15Lm5ldCIsImFkbWluIjpmYWxzZSwiaWF0IjoxNzk1MjE4NDIwLCJleHAiOjE3OTUyMjIwMjAsImF1ZCI6ImxvY2FsaG9zdDozMDAwIiwiaXNzIjoibG9jYWxob3N0OjMwMDAifQ.w_042Xyyu6hnGyGHCLfE2NbIQg6PRhcQIAPRWvw873x`;
@@ -89,6 +90,13 @@ describe (`TokenCommand: PATCH ${subject}`, () => {
     const original: SiteRequest <PatchableTokenDto> = {refreshToken: invalidRefreshToken};
     const expected: HttpExceptionBody = error422 (`${tokenPatching422a} for: ${invalidRefreshToken}`);
     return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (422).expect (expected);
+  });
+
+  it (`returns 408 when ${tokenPatching408a}`, async () => {
+    const original: SiteRequest <PatchableTokenDto> = patchableTokenDto;
+    const expected: HttpExceptionBody = error408 (`${tokenPatching408a} for: ${userId}`);
+    vi.spyOn (userRepository, `find`).mockRejectedValueOnce (new Error ());
+    return patching (server, subject, apiKeyCode, postedTokenDto.accessToken, original).expect (408).expect (expected);
   });
 
 });
