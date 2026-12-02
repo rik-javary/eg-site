@@ -2,6 +2,7 @@
 import {DynamicModule, Module} from "@nestjs/common";
 import {ConfigModule, ConfigModuleOptions, ConfigService} from "@nestjs/config";
 import {TypeOrmModule, TypeOrmModuleAsyncOptions} from "@nestjs/typeorm";
+import {HashingUtility} from "./utility/hashing.utility.js";
 import {egSiteValidator} from "./validator/eg-site.validator.js";
 import {egSiteConfig} from "./config/eg-site.config.js";
 import {apiKeyConfig} from "./config/api-key.config.js";
@@ -38,6 +39,8 @@ const rootAsyncTypeOrmModule: DynamicModule = TypeOrmModule.forRootAsync (typeOr
   imports: [
     rootConfigModule,
     rootAsyncTypeOrmModule
-  ]
+  ],
+  exports: [HashingUtility],
+  providers: [HashingUtility]
 })
 export class EgSiteModule {}
