@@ -4,6 +4,7 @@ import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
 import {HttpExceptionBody, INestApplication} from "@nestjs/common";
 import {getRepositoryToken} from "@nestjs/typeorm";
+import {SigningUtility} from "../../../src/eg-site/utility/signing.utility.js";
 import {HashingUtility} from "../../../src/eg-site/utility/hashing.utility.js";
 import {SiteRequest} from "../../../src/eg-site/interceptor/request.interceptor.js";
 import {SiteResponse} from "../../../src/eg-site/interceptor/response.interceptor.js";
@@ -16,7 +17,7 @@ import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {posting} from "../../xt/http.method.js";
 import {error400, error408, error422} from "../../xt/http.error.js";
-import {tokenPosting400a, tokenPosting408a, tokenPosting422a, tokenPosting422b} from "../../../src/token/provider/token-posting.provider.js";
+import {tokenPosting400a, tokenPosting408a, tokenPosting422a, tokenPosting422b, tokenPosting422c} from "../../../src/token/provider/token-posting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -93,6 +94,15 @@ describe (`TokenCommand: POST ${subject}`, () => {
     const expected: HttpExceptionBody = error400 (`${tokenPosting400a} for: ${mails [0]}`);
     await postedUserDtoFrom (postableUserDto);
     return posting (server, subject, apiKeyCode, null, original).expect (400).expect (expected);
+  });
+
+  it (`returns 422 when ${tokenPosting422c}`, async () => {
+    const original: SiteRequest <PostableTokenDto> = postableTokenDto;
+    const expected: HttpExceptionBody = error422 (`${tokenPosting422c} for: ${mails [0]}`);
+    const signingUtility: SigningUtility = nestApplication.get (SigningUtility);
+    await postedUserDtoFrom (postableUserDto);
+    vi.spyOn (signingUtility, `signedToken`).mockRejectedValueOnce (new Error ());
+    return posting (server, subject, apiKeyCode, null, original).expect (422).expect (expected);
   });
 
 });
