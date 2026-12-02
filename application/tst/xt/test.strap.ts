@@ -1,12 +1,13 @@
 
+import {App} from "supertest/types";
 import {ModuleMetadata, INestApplication} from "@nestjs/common";
 import {TestingModule, Test} from "@nestjs/testing";
-import {App} from "supertest/types";
+import {XtModule} from "./xt.module.js";
 import {AppModule} from "../../src/app.module.js";
 import {sockstrap} from "../../src/main.strap.js";
 
 const moduleMetadata: ModuleMetadata = {
-  imports: [AppModule]
+  imports: [AppModule, XtModule]
 };
 
 export async function teststrap (): Promise <INestApplication <App>> {
