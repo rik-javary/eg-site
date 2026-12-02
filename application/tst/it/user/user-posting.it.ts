@@ -12,8 +12,8 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {posting} from "../../xt/http.method.js";
-import {error412} from "../../xt/http.error.js";
-import {userPosting412a} from "../../../src/user/provider/user-posting.provider.js";
+import {error408, error412} from "../../xt/http.error.js";
+import {userPosting408a, userPosting412a} from "../../../src/user/provider/user-posting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -59,6 +59,13 @@ describe (`UserCommand: POST ${subject}`, () => {
     const original: SiteRequest <PostableUserDto> = {mail, word: words [1], conf: words [2]};
     const expected: HttpExceptionBody = error412 (`${userPosting412a} for: ${mail}`);
     return posting (server, subject, apiKeyCode, null, original).expect (412).expect (expected);
+  });
+
+  it (`returns 408 when ${userPosting408a}`, async () => {
+    const original: SiteRequest <PostableUserDto> = postableUserDto;
+    const expected: HttpExceptionBody = error408 (`${userPosting408a} for: ${mail}`);
+    vi.spyOn (userRepository, `find`).mockRejectedValueOnce (new Error ());
+    return posting (server, subject, apiKeyCode, null, original).expect (408).expect (expected);
   });
 
 });
