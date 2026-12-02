@@ -69,7 +69,7 @@ describe (`UserCommand: POST ${subject}`, () => {
     return posting (server, subject, apiKeyCode, null, original).expect (408).expect (expected);
   });
 
-  it.skip (`returns 422 when ${userPosting422a}`, async () => {  // skipped until the return step
+  it (`returns 422 when ${userPosting422a}`, async () => {
     const original: SiteRequest <PostableUserDto> = postableUserDto;
     const expected: HttpExceptionBody = error422 (`${userPosting422a} for: ${mail}`);
     const postableUserDtoSiteRequest: SiteRequest <PostableUserDto> = original;

@@ -24,12 +24,13 @@ export class UserPostingProvider {
 
   public async posting (postableUserDto: PostableUserDto): Promise <PostedUserDto> {
     await this.confirmWordConfEqualityOr412a (postableUserDto);
-    const existingUsers: User [] = await this.existingUsersOr408a (postableUserDto);
+    const existingUsers: User []       = await this.existingUsersOr408a (postableUserDto);
     await this.confirmUserNonexistenceOr422a (postableUserDto, existingUsers);
-    const hashedWord   : string  = await this.hashedWordOr422b (postableUserDto);
-    const createdUser  : User    = await this.createdUser (postableUserDto, hashedWord);
-    const savedUser    : User    = await this.savedUserOr408b (createdUser);
-    return {id: 1, mail: postableUserDto.mail};
+    const hashedWord   : string        = await this.hashedWordOr422b (postableUserDto);
+    const createdUser  : User          = await this.createdUser (postableUserDto, hashedWord);
+    const savedUser    : User          = await this.savedUserOr408b (createdUser);
+    const postedUserDto: PostedUserDto = await this.postedUserDto (savedUser);
+    return postedUserDto;
   }
 
   private async confirmWordConfEqualityOr412a (postableUserDto: PostableUserDto): Promise <void> {
@@ -59,6 +60,10 @@ export class UserPostingProvider {
   private async savedUserOr408b (createdUser: User): Promise <User> {
     try {return await this.userRepository.save (createdUser);}
     catch (error: unknown) {throw new RequestTimeoutException (`${userPosting408b} for: ${createdUser.mail}`);}
+  }
+
+  private async postedUserDto (savedUser: User): Promise <PostedUserDto> {
+    return {id: savedUser.id, mail: savedUser.mail};
   }
 
 }
