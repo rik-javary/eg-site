@@ -1,34 +1,75 @@
 
-// ⚠
-
 import {App} from "supertest/types";
+import {Repository} from "typeorm";
 import {ConfigService} from "@nestjs/config";
 import {INestApplication} from "@nestjs/common";
+import {getRepositoryToken} from "@nestjs/typeorm";
+import {SiteResponse} from "../../../src/eg-site/interceptor/response.interceptor.js";
+import {GettedUserDto} from "../../../src/user/dto/getted-user.dto.js";
+import {PostableUserDto} from "../../../src/user/dto/postable-user.dto.js";
+import {PostedUserDto} from "../../../src/user/dto/posted-user.dto.js";
+import {PostableTokenDto} from "../../../src/token/dto/postable-token.dto.js";
+import {PostedTokenDto} from "../../../src/token/dto/posted-token.dto.js";
+import {User} from "../../../src/user/user.entity.js";
+import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
-import {getting} from "../../xt/http.method.js";
+import {getting, posting} from "../../xt/http.method.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
 let configService: ConfigService;
+let userRepository: Repository <User>;
 let apiKeyCode: string;
 
 beforeAll (async () => {
   nestApplication = await teststrap ();
   server = nestApplication.getHttpServer ();
   configService = nestApplication.get (ConfigService);
+  userRepository = nestApplication.get (getRepositoryToken (User));
   apiKeyCode = configService.get <string> (`apiKey.code`)!;
 });
 
 afterAll (async () => {
   await nestApplication.close ();
+  dropDatabase (configService);
 });
 
 const subject: string = `/user`;
+const tokenEP: string = `/token`;
+const apiVersion: string = `v2609`;
+const mail: string = `me@eg.net`;
+const word: string = `P6d.`;
+
+async function postedUserDtoFrom (postableUserDto: PostableUserDto): Promise <PostedUserDto> {
+  return (await posting (server, subject, apiKeyCode, null, postableUserDto).expect (201)).body.data;
+}
+
+async function postedTokenDtoFrom (postableTokenDto: PostableTokenDto): Promise <PostedTokenDto> {
+  return (await posting (server, tokenEP, apiKeyCode, null, postableTokenDto).expect (201)).body.data;
+}
 
 describe (`UserQuery: GET ${subject}`, () => {
 
-  it (`returns 404`, async () => {
-    return getting (server, subject, null, null, {}).expect (404);
+  const postableUserDto: PostableUserDto = {mail, word, conf: word};
+  const postableTokenDto: PostableTokenDto = {mail, word};
+
+  let postedUserDto: PostedUserDto;
+  let postedTokenDto: PostedTokenDto;
+  let gettedUserDto: GettedUserDto;
+
+  beforeEach (async () => {
+      postedUserDto = await postedUserDtoFrom (postableUserDto);
+      postedTokenDto = await postedTokenDtoFrom (postableTokenDto);
+      gettedUserDto = {};
+  });
+
+  afterEach (async () => {
+    await truncateWithFreshIdentity (userRepository);
+  });
+
+  it (`returns 200`, async () => {
+    const expected: SiteResponse <GettedUserDto> = {apiVersion, data: gettedUserDto};
+    return getting (server, subject, apiKeyCode, postedTokenDto.accessToken, {}).expect (200).expect (expected);
   });
 
 });
