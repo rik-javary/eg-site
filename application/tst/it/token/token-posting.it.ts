@@ -15,8 +15,8 @@ import {User} from "../../../src/user/user.entity.js";
 import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {posting} from "../../xt/http.method.js";
-import {error408, error422} from "../../xt/http.error.js";
-import {tokenPosting408a, tokenPosting422a, tokenPosting422b} from "../../../src/token/provider/token-posting.provider.js";
+import {error400, error408, error422} from "../../xt/http.error.js";
+import {tokenPosting400a, tokenPosting408a, tokenPosting422a, tokenPosting422b} from "../../../src/token/provider/token-posting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -86,6 +86,13 @@ describe (`TokenCommand: POST ${subject}`, () => {
     await postedUserDtoFrom (postableUserDto);
     vi.spyOn (hashingUtility, `satisfiesHash`).mockRejectedValueOnce (new Error ());
     return posting (server, subject, apiKeyCode, null, original).expect (422).expect (expected);
+  });
+
+  it (`returns 400 when ${tokenPosting400a}`, async () => {
+    const original: SiteRequest <PostableTokenDto> = {mail: mails [0], word: words [1]};
+    const expected: HttpExceptionBody = error400 (`${tokenPosting400a} for: ${mails [0]}`);
+    await postedUserDtoFrom (postableUserDto);
+    return posting (server, subject, apiKeyCode, null, original).expect (400).expect (expected);
   });
 
 });
