@@ -12,12 +12,24 @@
     "allowSyntheticDefaultImports": true,
     "target": "ES2023",
     "sourceMap": true,
-    "outDir": "./dist",
+    "outDir": "./tmp/dist",
     "rootDir": ".",
     "incremental": true,
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
-    "types": ["vitest/globals", "node"]
-  }
+    "types": [
+      "vitest/globals",
+      "node"
+    ],
+    "paths": {
+      "supertest/types": [
+        "./node_modules/@types/supertest/types.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "./src",
+    "./tst"
+  ]
 }
