@@ -22,7 +22,7 @@ export class TokenCommandController {
   @Patch ()
   @Authenticator (Authenticatee.bearer)
   public async patching (@Body () patchableTokenDto: PatchableTokenDto): Promise <PatchedTokenDto> {
-    return {};
+    return await this.tokenCommandService.patching (patchableTokenDto);
   }
 
 }
