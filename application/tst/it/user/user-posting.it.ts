@@ -8,6 +8,8 @@ import {PostableUserDto} from "../../../src/user/dto/postable-user.dto.js";
 import {PostedUserDto} from "../../../src/user/dto/posted-user.dto.js";
 import {teststrap} from "../../xt/test.strap.js";
 import {posting} from "../../xt/http.method.js";
+import {error412} from "../../xt/http.error.js";
+import {userPosting412a} from "../../../src/user/provider/user-posting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -40,6 +42,12 @@ describe (`UserCommand: POST ${subject}`, () => {
     const original: SiteRequest <PostableUserDto> = postableUserDto;
     const expected: SiteResponse <PostedUserDto> = {apiVersion, data: postedUserDto};
     return posting (server, subject, apiKeyCode, null, original).expect (201).expect (expected);
+  });
+
+  it (`returns 412 when ${userPosting412a}`, async () => {
+    const original: SiteRequest <PostableUserDto> = {mail, word: words [1], conf: words [2]};
+    const expected: HttpExceptionBody = error412 (`${userPosting412a} for: ${mail}`);
+    return posting (server, subject, apiKeyCode, null, original).expect (412).expect (expected);
   });
 
 });
