@@ -11,6 +11,7 @@ export const userPosting412a: string = `the password and its confirmation do not
 export const userPosting408a: string = `the user repository threw when finding`;
 export const userPosting422a: string = `the user mail already exists`;
 export const userPosting422b: string = `the hashing utility threw when hashing`;
+export const userPosting408b: string = `the user repository threw when saving`;
 
 @Injectable ()
 export class UserPostingProvider {
@@ -26,6 +27,8 @@ export class UserPostingProvider {
     const existingUsers: User [] = await this.existingUsersOr408a (postableUserDto);
     await this.confirmUserNonexistenceOr422a (postableUserDto, existingUsers);
     const hashedWord   : string  = await this.hashedWordOr422b (postableUserDto);
+    const createdUser  : User    = await this.createdUser (postableUserDto, hashedWord);
+    const savedUser    : User    = await this.savedUserOr408b (createdUser);
     return {id: 1, mail: postableUserDto.mail};
   }
 
@@ -47,6 +50,15 @@ export class UserPostingProvider {
   private async hashedWordOr422b (postableUserDto: PostableUserDto): Promise <string> {
     try {return await this.hashingUtility.hashedPassword (postableUserDto.word);}
     catch (error: unknown) {throw new UnprocessableEntityException (`${userPosting422b} for: ${postableUserDto.mail}`);}
+  }
+
+  private async createdUser (postableUserDto: PostableUserDto, hashedWord: string): Promise <User> {
+    return this.userRepository.create ({mail: postableUserDto.mail, word: hashedWord});
+  }
+
+  private async savedUserOr408b (createdUser: User): Promise <User> {
+    try {return await this.userRepository.save (createdUser);}
+    catch (error: unknown) {throw new RequestTimeoutException (`${userPosting408b} for: ${createdUser.mail}`);}
   }
 
 }

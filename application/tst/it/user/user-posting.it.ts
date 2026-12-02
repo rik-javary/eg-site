@@ -10,11 +10,11 @@ import {HashingUtility} from "../../../src/eg-site/utility/hashing.utility.js";
 import {PostableUserDto} from "../../../src/user/dto/postable-user.dto.js";
 import {PostedUserDto} from "../../../src/user/dto/posted-user.dto.js";
 import {User} from "../../../src/user/user.entity.js";
-import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {teststrap} from "../../xt/test.strap.js";
+import {dropDatabase, truncateWithFreshIdentity} from "../../xt/dbms.strap.js";
 import {posting} from "../../xt/http.method.js";
 import {error408, error412, error422} from "../../xt/http.error.js";
-import {userPosting422a, userPosting408a, userPosting412a, userPosting422b} from "../../../src/user/provider/user-posting.provider.js";
+import {userPosting422a, userPosting408a, userPosting412a, userPosting422b, userPosting408b} from "../../../src/user/provider/user-posting.provider.js";
 
 let server: App;
 let nestApplication: INestApplication <App>;
@@ -83,6 +83,13 @@ describe (`UserCommand: POST ${subject}`, () => {
     const hashingUtility: HashingUtility = nestApplication.get (HashingUtility);
     vi.spyOn (hashingUtility, `hashedPassword`).mockRejectedValueOnce (new Error ());
     return posting (server, subject, apiKeyCode, null, original).expect (422).expect (expected);
+  });
+
+  it (`returns 408 when ${userPosting408b}`, async () => {
+    const original: SiteRequest <PostableUserDto> = postableUserDto;
+    const expected: HttpExceptionBody = error408 (`${userPosting408b} for: ${mail}`);
+    vi.spyOn (userRepository, `save`).mockRejectedValueOnce (new Error ());
+    return posting (server, subject, apiKeyCode, null, original).expect (408).expect (expected);
   });
 
 });
